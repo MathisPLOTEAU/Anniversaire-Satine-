@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Surprise Anniversaire 🎉</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f7;
+      --color-border-tertiary: #d1d1d6;
+      --color-text-primary: #1c1c1e;
+      --color-text-secondary: #48484a;
+      --color-text-tertiary: #8e8e93;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1c1c1e;
+        --color-background-secondary: #2c2c2e;
+        --color-border-tertiary: #3a3a3c;
+        --color-text-primary: #f2f2f7;
+        --color-text-secondary: #ebebf0cc;
+        --color-text-tertiary: #ebebf099;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--color-background-primary);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      max-width: 480px;
+      width: 100%;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero {
+      background: linear-gradient(160deg, #D4537E 0%, #7F77DD 55%, #EF9F27 100%);
+      padding: 3rem 1.25rem 3.5rem;
+      padding-top: calc(3rem + env(safe-area-inset-top));
+      text-align: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 36px;
+      background: var(--color-background-primary);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    .confetti-row {
+      font-size: 28px;
+      letter-spacing: 4px;
+      margin-bottom: 0.75rem;
+      display: block;
+      animation: sway 3s ease-in-out infinite alternate;
+    }
+    @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+    .hero-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 28px;
+      color: white;
+      margin: 0 0 0.85rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      font-weight: 400;
+    }
+    .hero-desc {
+      font-size: 15px;
+      color: rgba(255,255,255,0.95);
+      line-height: 1.65;
+      margin: 0;
+      background: rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .hero-desc strong { color: white; }
+
+    .body-area {
+      padding: 0 1rem 1.5rem;
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 1rem;
+    }
+
+    .score-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-tertiary); transition: background 0.3s; }
+    .dot.oui { background: #1D9E75; }
+    .dot.non { background: #E24B4A; }
+    .qleft { text-align: center; font-size: 13px; color: var(--color-text-tertiary); margin-bottom: 0.75rem; }
+
+    .chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1rem;
+      min-height: 220px;
+    }
+    .bubble {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .bubble.user { align-self: flex-end; background: #7F77DD; color: #EEEDFE; border-bottom-right-radius: 4px; }
+    .bubble.bot { align-self: flex-start; background: var(--color-background-secondary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-tertiary); border-bottom-left-radius: 4px; }
+    .bubble.bot.oui { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+    .bubble.bot.non { background: #FCEBEB; color: #501313; border-color: #E24B4A; }
+    .bubble.bot.hint { background: #FBEAF0; color: #4B1528; border-color: #ED93B1; }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1.5px solid #ED93B1;
+      border-radius: 28px;
+      font-size: 16px;
+      font-family: var(--font-sans);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      outline: none;
+      -webkit-appearance: none;
+      min-height: 50px;
+    }
+    .input-area input:focus { border-color: #D4537E; box-shadow: 0 0 0 3px #FBEAF0; }
+    .send-btn {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: linear-gradient(135deg, #D4537E, #7F77DD);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+    }
+    .send-btn:active { opacity: 0.75; transform: scale(0.94); }
+    .send-btn i { color: white; font-size: 22px; pointer-events: none; }
+
+    .reveal { text-align: center; padding: 1rem 0; display: none; }
+    .reveal.show { display: block; }
+    .reveal-banner {
+      background: linear-gradient(135deg, #1D9E75, #378ADD, #7F77DD);
+      border-radius: 20px;
+      padding: 1.75rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .reveal-banner .big-emoji { font-size: 60px; display: block; margin-bottom: 0.5rem; }
+    .reveal-banner h2 {
+      font-family: 'Pacifico', cursive;
+      font-size: 22px; color: white;
+      margin: 0 0 0.4rem; font-weight: 400;
+    }
+    .reveal-banner .dest { font-size: 34px; font-weight: 500; color: white; letter-spacing: 1px; margin: 0; }
+
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 1.25rem; }
+    .detail-card {
+      background: var(--color-background-secondary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      text-align: left;
+    }
+    .detail-card strong { display: block; color: var(--color-text-primary); font-weight: 500; margin-bottom: 3px; font-size: 15px; }
+    .detail-card.full { grid-column: 1 / -1; background: #FBEAF0; border-color: #ED93B1; color: #72243E; }
+    .detail-card.full strong { color: #4B1528; }
+
+    .restart-btn {
+      width: 100%;
+      padding: 15px;
+      border: 1.5px solid #ED93B1;
+      border-radius: 28px;
+      background: var(--color-background-primary);
+      color: #993556;
+      font-size: 16px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      font-weight: 500;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+    }
+    .restart-btn:active { background: #FBEAF0; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <h2 class="sr-only">Jeu devinette surprise anniversaire</h2>
+
+  <div class="hero">
+    <span class="confetti-row">🎈🎂🎉🎁🥳</span>
+    <p class="hero-title">Joyeux anniversaire !</p>
+    <p class="hero-desc">
+      Un mec <strong>génial et super beau</strong> t'a préparé une surprise…<br><br>
+      Pose des questions sur la destination mystère — je réponds <strong>uniquement oui ou non</strong>.<br>
+      À toi de percer le secret ! 🕵️‍♀️
+    </p>
+  </div>
+
+  <div class="body-area">
+    <div class="score-bar" id="score-bar"></div>
+    <div class="qleft" id="qleft">Questions posées : 0</div>
+
+    <div class="chat" id="chat">
+      <div class="bubble bot hint">🎂 Bonjour Satine ! La destination est secrète… mais tu peux tout me demander ! Je dis seulement <strong>oui</strong> ou <strong>non</strong>. À toi de jouer !</div>
+    </div>
+
+    <div class="input-area" id="input-area">
+      <input type="text" id="question-input" placeholder="Ta question..." maxlength="120" autocomplete="off" autocorrect="off" autocapitalize="sentences" />
+      <button class="send-btn" id="send-btn" aria-label="Envoyer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none">
+          <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="reveal-banner">
+        <span class="big-emoji">🏝️🎉</span>
+        <h2>Joyeux anniversaire ma poule !</h2>
+        <p class="dest">Noirmoutier</p>
+      </div>
+      <div class="details-grid">
+        <div class="detail-card"><strong>🏨 Hébergement</strong>Hôtel spa</div>
+        <div class="detail-card"><strong>🚴 Vélo</strong>Tour de l'île</div>
+        <div class="detail-card"><strong>🏄 Paddle</strong>Sur l'Atlantique</div>
+        <div class="detail-card"><strong>📅 Durée</strong>2 jours</div>
+        <div class="detail-card full"><strong>💜 Avec qui ?</strong>Un week-end avec l'amour de ta vie</div>
+      </div>
+      <button class="restart-btn" onclick="restart()">🔁 Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FACTS = {
+  france: true, europe: true, etranger: false,
+  mer: true, ocean: true, atlantique: true, mediterranee: false,
+  ile: true, montagne: false, plage: true, foret: false,
+  ville: false, campagne: true, nature: true,
+  sud: false, nord: false, ouest: true, est: false,
+  bretagne: false, vendee: true, pays_de_la_loire: true,
+  avion: false, voiture: true, train: false, bateau: true,
+  pont: true, gois: true,
+  hotel: true, spa: true, camping: false, airbnb: false,
+  velo: true, paddle: true, surf: false, randonnee: true, natation: true, ski: false,
+  restaurant: true, huitres: true, fruits_de_mer: true, poisson: true, viande: false,
+  sel: true, mimosas: true, chaud: true, froid: false,
+  court: true, long: false, weekend: true, deux_jours: true,
+  loin: false, proche: true, romantique: true,
+  mathis: true, tiktok: true,
+};
+
+const RULES = [
+  { p: /noirmoutier/i, reveal: true },
+  { p: /tiktok|tik.tok|réseaux|vu en ligne|sur internet/i, key: "tiktok" },
+  { p: /\bile\b|île|island/i, key: "ile" },
+  { p: /\bmathis\b/i, key: "mathis" },
+  { p: /avec.*(moi|lui|ton.*(chéri|amour|copain|petit.ami|homme))/i, key: "mathis" },
+  { p: /proche.*(vertou|nantes|maison|chez nous|ici)|vertou|nantes|(maison|chez nous).*(proche|loin)/i, key: "proche" },
+  { p: /\bfrance\b|en france|territoire français|hexagone/i, key: "france" },
+  { p: /europe|européen/i, key: "europe" },
+  { p: /étranger|hors de france|abroad|international/i, key: "etranger" },
+  { p: /\bmer\b|océan|côte\b|bord de mer|maritime|marin/i, key: "mer" },
+  { p: /atlantique/i, key: "atlantique" },
+  { p: /méditerranée|côte d.azur/i, key: "mediterranee" },
+  { p: /montagne|alpes|pyrénées|ski/i, key: "montagne" },
+  { p: /\bplage\b|sable|baignade/i, key: "plage" },
+  { p: /forêt|bois\b/i, key: "foret" },
+  { p: /grande ville|en ville\b|urbain|métropole/i, key: "ville" },
+  { p: /campagne|rural/i, key: "campagne" },
+  { p: /nature|vert\b/i, key: "nature" },
+  { p: /\bsud\b|provence|midi\b/i, key: "sud" },
+  { p: /\bnord\b|normandie|pas.de.calais/i, key: "nord" },
+  { p: /\bouest\b/i, key: "ouest" },
+  { p: /\best\b|alsace|lorraine/i, key: "est" },
+  { p: /bretagne/i, key: "bretagne" },
+  { p: /vendée/i, key: "vendee" },
+  { p: /pays.de.la.loire/i, key: "pays_de_la_loire" },
+  { p: /avion|vol\b|aéroport/i, key: "avion" },
+  { p: /voiture|auto\b|conduire/i, key: "voiture" },
+  { p: /\btrain\b|tgv|sncf/i, key: "train" },
+  { p: /bateau|ferry|traversée/i, key: "bateau" },
+  { p: /\bpont\b|viaduc/i, key: "pont" },
+  { p: /gois|passage du gois/i, key: "gois" },
+  { p: /hôtel|hotel|logement|hébergement/i, key: "hotel" },
+  { p: /\bspa\b|bien.être|massage|hammam|sauna/i, key: "spa" },
+  { p: /camping|tente/i, key: "camping" },
+  { p: /airbnb|location|appartement/i, key: "airbnb" },
+  { p: /\bvélo\b|cyclable|bicyclette/i, key: "velo" },
+  { p: /\bpaddle\b|pagaie|stand.up/i, key: "paddle" },
+  { p: /\bsurf\b/i, key: "surf" },
+  { p: /\bnatation\b|nager/i, key: "natation" },
+  { p: /randonnée|marche\b|trek/i, key: "randonnee" },
+  { p: /\bski\b|neige\b/i, key: "ski" },
+  { p: /restaurant|gastronomie|manger|dîner/i, key: "restaurant" },
+  { p: /huître|ostréiculture/i, key: "huitres" },
+  { p: /fruits.de.mer|coquillage|moule/i, key: "fruits_de_mer" },
+  { p: /\bpoisson\b|seafood/i, key: "poisson" },
+  { p: /\bviande\b/i, key: "viande" },
+  { p: /marais.sal|\bsel\b/i, key: "sel" },
+  { p: /mimosa|fleur/i, key: "mimosas" },
+  { p: /chaud|chaleur|soleil|ensoleillé/i, key: "chaud" },
+  { p: /\bfroid\b|hivernal/i, key: "froid" },
+  { p: /court.séjour|quelques jours|peu de temps/i, key: "court" },
+  { p: /long.séjour|plus.d.une semaine|longtemps/i, key: "long" },
+  { p: /week.end|weekend/i, key: "weekend" },
+  { p: /deux jours|2 jours/i, key: "deux_jours" },
+  { p: /\btrop loin\b|\bvraiment loin\b|\btrès loin\b|\bloin\b/i, key: "loin" },
+  { p: /\bproche\b|pas loin|à côté|pas très loin/i, key: "proche" },
+  { p: /romantique|en amoureux|en couple/i, key: "romantique" },
+];
+
+let history = [], qCount = 0;
+
+function addBubble(text, type) {
+  const chat = document.getElementById('chat');
+  const b = document.createElement('div');
+  b.className = 'bubble ' + type;
+  b.innerHTML = text;
+  chat.appendChild(b);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function updateScoreBar() {
+  const bar = document.getElementById('score-bar');
+  bar.innerHTML = '';
+  history.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'dot ' + (h === 'oui' ? 'oui' : h === 'non' ? 'non' : '');
+    bar.appendChild(d);
+  });
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function showReveal() {
+  document.getElementById('input-area').style.display = 'none';
+  document.getElementById('reveal').classList.add('show');
+}
+
+async function submitQuestion() {
+  const input = document.getElementById('question-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  input.blur();
+  qCount++;
+  document.getElementById('qleft').textContent = 'Questions posées : ' + qCount;
+  addBubble(q, 'user');
+
+  if (/noirmoutier/i.test(q)) {
+    await delay(500);
+    addBubble('🎉 Oui !!!', 'bot oui');
+    history.push('oui');
+    updateScoreBar();
+    await delay(900);
+    showReveal();
+    return;
+  }
+
+  const match = RULES.find(r => r.p.test(q));
+  if (match && match.key !== undefined) {
+    await delay(420);
+    if (FACTS[match.key] === true) {
+      addBubble('✅ Oui !', 'bot oui');
+      history.push('oui');
+    } else {
+      addBubble('❌ Non.', 'bot non');
+      history.push('non');
+    }
+    updateScoreBar();
+    return;
+  }
+
+  await callClaude(q);
+}
+
+async function callClaude(question) {
+  await delay(400);
+  const q = question.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // Indices géographiques généraux
+  if (/\bmer\b|ocean|cote|littoral|bord/.test(q)) return respond(true);
+  if (/\bmontagne|alpe|pyrene|massif/.test(q)) return respond(false);
+  if (/\bcampagne|rural|champ/.test(q)) return respond(true);
+  if (/\bville\b|metropole|urbain/.test(q)) return respond(false);
+  if (/\bnature\b|sauvage|paysage/.test(q)) return respond(true);
+  if (/\bfrancais|france\b|hexagone/.test(q)) return respond(true);
+  if (/\betranger|abroad|espagne|italie|portugal|grece|maroc/.test(q)) return respond(false);
+  if (/\batlantique|facade ouest/.test(q)) return respond(true);
+  if (/\bmediterranee|cote azur|provence/.test(q)) return respond(false);
+  if (/\bouest\b/.test(q)) return respond(true);
+  if (/\bnord\b|sud\b|est\b/.test(q)) return respond(false);
+  if (/\bvendee|pays.de.la.loire|loire/.test(q)) return respond(true);
+  if (/\bbretagne|normandie|alsace|lorraine|bourgogne/.test(q)) return respond(false);
+
+  // Transport
+  if (/\bvoiture|auto|conduire|route/.test(q)) return respond(true);
+  if (/\bavion|aeroport|vol\b/.test(q)) return respond(false);
+  if (/\btrain|tgv|sncf/.test(q)) return respond(false);
+  if (/\bbateau|ferry|traversee/.test(q)) return respond(true);
+  if (/\bpont\b/.test(q)) return respond(true);
+
+  // Hébergement
+  if (/\bhotel\b|logement|hebergement/.test(q)) return respond(true);
+  if (/\bspa\b|bien.etre|massage|hammam|sauna/.test(q)) return respond(true);
+  if (/\bcamping|tente/.test(q)) return respond(false);
+  if (/\bairbnb|location|appartement/.test(q)) return respond(false);
+
+  // Activités
+  if (/\bvelo\b|bicyclette|cycliste/.test(q)) return respond(true);
+  if (/\bpaddle|pagaie/.test(q)) return respond(true);
+  if (/\bplage\b|sable|baignade/.test(q)) return respond(true);
+  if (/\bsurf\b/.test(q)) return respond(false);
+  if (/\bski\b|neige\b|snowboard/.test(q)) return respond(false);
+  if (/\brandonnee|marche\b|trek/.test(q)) return respond(true);
+  if (/\bnatation|nager/.test(q)) return respond(true);
+  if (/\bmusee|expo|galerie|culture/.test(q)) return respond(false);
+  if (/\bsel\b|marais.sal/.test(q)) return respond(true);
+
+  // Nourriture
+  if (/\bhuitre|ostrei/.test(q)) return respond(true);
+  if (/\bfruits.de.mer|coquillage|moule/.test(q)) return respond(true);
+  if (/\bpoisson\b|seafood/.test(q)) return respond(true);
+  if (/\bviande\b|boeuf|steak/.test(q)) return respond(false);
+  if (/\bgastronomie|restaurant|manger|cuisine/.test(q)) return respond(true);
+  if (/\bmimosa|fleur/.test(q)) return respond(true);
+
+  // Durée / distance
+  if (/\bweekend|week.end|deux jours|2 jours/.test(q)) return respond(true);
+  if (/\bsemaine|longtemps|long.sejour/.test(q)) return respond(false);
+  if (/\bproche|pas loin|a cote/.test(q)) return respond(true);
+  if (/\btres loin|loin\b|vraiment loin/.test(q)) return respond(false);
+  if (/\bnantes|vertou/.test(q)) return respond(true);
+
+  // Ambiance
+  if (/\bromantique|amoureux|couple/.test(q)) return respond(true);
+  if (/\bchaud|soleil|ensoleille/.test(q)) return respond(true);
+  if (/\bfroid\b|hivernal|neige/.test(q)) return respond(false);
+  if (/\bdetente|calme|reposant/.test(q)) return respond(true);
+  if (/\bfestif|animation|boite|night/.test(q)) return respond(false);
+
+  // Île
+  if (/\bile\b|island/.test(q)) return respond(true);
+  if (/\bcontinente|continent/.test(q)) return respond(false);
+
+  // Avec qui
+  if (/\bmathis\b|copain|cheri|amour|petit.ami/.test(q)) return respond(true);
+  if (/\bamis\b|groupe|famille\b|parent/.test(q)) return respond(false);
+
+  // TikTok
+  if (/\btiktok|tik.tok|reseau|viral|internet|vu en ligne/.test(q)) return respond(true);
+
+  // Fallback
+  addBubble('❓ Je ne suis pas sûre de comprendre — reformule ta question !', 'bot hint');
+  history.push('neutre');
+  updateScoreBar();
+}
+
+function respond(isOui) {
+  addBubble(isOui ? '✅ Oui !' : '❌ Non.', isOui ? 'bot oui' : 'bot non');
+  history.push(isOui ? 'oui' : 'non');
+  updateScoreBar();
+}
+
+function restart() {
+  history = []; qCount = 0;
+  document.getElementById('chat').innerHTML = '<div class="bubble bot hint">🎂 Bonjour Satine ! La destination est secrète… mais tu peux tout me demander ! Je dis seulement <strong>oui</strong> ou <strong>non</strong>. À toi de jouer !</div>';
+  document.getElementById('reveal').classList.remove('show');
+  document.getElementById('input-area').style.display = 'flex';
+  document.getElementById('qleft').textContent = 'Questions posées : 0';
+  updateScoreBar();
+}
+
+const sendBtn = document.getElementById('send-btn');
+let sending = false;
+sendBtn.addEventListener('touchend', e => {
+  e.preventDefault();
+  if (sending) return;
+  sending = true;
+  submitQuestion();
+  setTimeout(() => { sending = false; }, 600);
+});
+sendBtn.addEventListener('click', e => {
+  if (sending) return;
+  submitQuestion();
+});
+
+document.getElementById('question-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitQuestion();
+});
+</script>
+
+</body>
+</html>
